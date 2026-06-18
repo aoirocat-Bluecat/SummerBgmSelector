@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スッキリさっぱり 夏のBGM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<style>
+  :root{
+    --ink:#07343F;
+    --bg-top:#EAFBFA;
+    --bg-bottom:#CDF1EC;
+    --aqua:#00AEC0;
+    --aqua-deep:#04818F;
+    --citrus:#FFC93C;
+    --coral:#FF6F61;
+    --foam:#FFFFFF;
+    --edge: rgba(7,52,63,0.14);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(120% 100% at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--ink);
+    padding: 36px 18px;
+  }
+  .card{ width:100%; max-width:420px; text-align:center; }
+  .eyebrow{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.2em;
+    color: var(--aqua-deep);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  h1{
+    font-size:25px;
+    line-height:1.45;
+    font-weight:700;
+    margin:0 0 12px;
+    letter-spacing:0.01em;
+  }
+  .sub{
+    font-size:14px;
+    line-height:1.75;
+    color: rgba(7,52,63,0.7);
+    margin:0 auto 34px;
+    max-width:300px;
+  }
+
+  .glass-wrap{
+    position:relative;
+    width:160px;
+    height:210px;
+    margin: 0 auto 14px;
+  }
+  .straw{
+    position:absolute;
+    top:-22px;
+    left:60%;
+    width:9px;
+    height:64px;
+    background: linear-gradient(180deg, var(--coral), #ffa494);
+    border-radius:5px;
+    transform-origin: bottom center;
+    transform: rotate(9deg);
+    z-index:3;
+  }
+  .glass-wrap.is-playing .straw{ animation: sway 3.4s ease-in-out infinite; }
+
+  button.glass{
+    position:relative;
+    width:160px;
+    height:210px;
+    border:none;
+    padding:0;
+    background:transparent;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .glass-body{
+    position:absolute;
+    inset:0;
+    clip-path: polygon(18% 0%, 82% 0%, 70% 100%, 30% 100%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.18));
+    border: 2px solid var(--edge);
+    overflow:hidden;
+    box-shadow: 0 18px 38px rgba(7,52,63,0.16);
+  }
+  .liquid{
+    position:absolute;
+    left:-12%;
+    right:-12%;
+    bottom:0;
+    height:16%;
+    background: linear-gradient(180deg, #6FF0E1, var(--aqua));
+    transition: height .9s cubic-bezier(.4,0,.2,1);
+  }
+  button.glass.is-playing .liquid{ height:74%; }
+
+  .bubble{
+    position:absolute;
+    bottom:8%;
+    width:6px; height:6px;
+    border-radius:50%;
+    background: rgba(255,255,255,0.9);
+    opacity:0;
+  }
+  .bubble.pop{ animation: rise 1.9s ease-out forwards; }
+
+  .play-icon{
+    position:absolute; top:52%; left:50%;
+    transform:translate(-50%,-50%);
+    width:0; height:0;
+    border-style:solid;
+    border-width:12px 0 12px 18px;
+    border-color: transparent transparent transparent var(--ink);
+    opacity:0.85;
+    transition: opacity .3s;
+  }
+  button.glass.is-playing .play-icon{ opacity:0; }
+  .stop-icon{
+    position:absolute; top:52%; left:50%;
+    transform:translate(-50%,-50%);
+    width:16px; height:16px;
+    border-radius:3px;
+    background: var(--foam);
+    opacity:0;
+    transition: opacity .3s;
+  }
+  button.glass.is-playing .stop-icon{ opacity:0.9; }
+
+  .state-label{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    color: var(--aqua-deep);
+    margin-bottom:30px;
+    min-height:18px;
+  }
+
+  .blend-title{
+    font-size:12px;
+    font-weight:500;
+    color: rgba(7,52,63,0.55);
+    margin-bottom:10px;
+  }
+  .chips{
+    display:flex; gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .chip{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:13px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:999px;
+    border:1.5px solid var(--edge);
+    background: rgba(255,255,255,0.65);
+    color: var(--ink);
+    cursor:pointer;
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .chip[aria-pressed="true"]{
+    background: var(--aqua);
+    border-color: var(--aqua-deep);
+    color:#fff;
+    box-shadow: 0 6px 14px rgba(0,174,192,0.35);
+  }
+  .chip:focus-visible,
+  button.glass:focus-visible,
+  input[type=range]:focus-visible{
+    outline: 3px solid var(--coral);
+    outline-offset:3px;
+  }
+
+  .volume-row{
+    display:flex; align-items:center; gap:12px;
+    justify-content:center;
+    margin-bottom:30px;
+  }
+  .volume-row label{ font-size:12px; color:rgba(7,52,63,0.6); font-weight:500; }
+  input[type=range]{ width:140px; accent-color: var(--aqua-deep); }
+
+  .tag{
+    display:inline-block;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:11px;
+    letter-spacing:0.05em;
+    color: rgba(7,52,63,0.5);
+    border-top:1px dashed var(--edge);
+    padding-top:14px;
+  }
+
+  @keyframes sway{
+    0%,100%{ transform: rotate(9deg); }
+    50%{ transform: rotate(2deg); }
+  }
+  @keyframes rise{
+    0%{ transform: translateY(0) scale(1); opacity:0; }
+    12%{ opacity:0.9; }
+    100%{ transform: translateY(-160px) scale(0.4); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .glass-wrap.is-playing .straw{ animation:none; }
+    .bubble.pop{ animation:none; opacity:0; }
+    button.glass .liquid{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow">Summer Ambient Brew</div>
+  <h1>スッキリさっぱり、<br>夏のBGM</h1>
+  <p class="sub">氷を入れたソーダみたいに、爽やかなループがずっと流れます。グラスをタップして注いでみて。</p>
+
+  <div class="glass-wrap" id="glassWrap">
+    <div class="straw"></div>
+    <button class="glass" id="playBtn" aria-pressed="false" aria-label="BGMを再生する">
+      <span class="glass-body"><span class="liquid" id="liquid"></span></span>
+      <span class="play-icon"></span>
+      <span class="stop-icon"></span>
+    </button>
+  </div>
+  <div class="state-label" id="stateLabel">タップして注ぐ</div>
+
+  <div class="blend-title">好きな組み合わせでブレンドしてね</div>
+  <div class="chips" id="chips">
+    <button class="chip" data-layer="melody" aria-pressed="true">🍋 レモン</button>
+    <button class="chip" data-layer="pad" aria-pressed="true">🌿 ミント</button>
+    <button class="chip" data-layer="perc" aria-pressed="true">🧊 ソーダ</button>
+    <button class="chip" data-layer="bass" aria-pressed="true">🌊 うみ</button>
+  </div>
+
+  <div class="volume-row">
+    <label for="vol">音量</label>
+    <input type="range" id="vol" min="-30" max="0" value="-8" step="1">
+  </div>
+
+  <div class="tag">108 BPM ・ C add9 ループ ・ 自動生成</div>
+</div>
+
+<script>
+let started = false;
+let isPlaying = false;
+
+const chords = [
+  { root:"C3", notes:["C4","E4","G4","D5"] },
+  { root:"G3", notes:["G4","B4","D5","A5"] },
+  { root:"A3", notes:["A4","C5","E5","G5"] },
+  { root:"F3", notes:["F4","A4","C5","G5"] },
+];
+let chordIndex = 0;
+const pentatonic = ["C5","D5","E5","G5","A5","C6","D6","E6"];
+const layers = { melody:true, pad:true, perc:true, bass:true };
+
+let masterVol, reverb, delay, chorus;
+let padSynth, melodySynth, percSynth, bassSynth;
+let padCh, melodyCh, percCh, bassCh;
+let chordLoop, melodyLoop, percLoop;
+
+function buildAudio(){
+  masterVol = new Tone.Volume(parseInt(document.getElementById('vol').value, 10)).toDestination();
+  reverb = new Tone.JCReverb({ roomSize:0.6, wet:0.3 }).connect(masterVol);
+  delay = new Tone.FeedbackDelay({ delayTime:"8n.", feedback:0.22, wet:0.2 }).connect(reverb);
+  chorus = new Tone.Chorus(3, 2.0, 0.25).connect(reverb);
+  chorus.start();
+
+  padSynth = new Tone.PolySynth(Tone.Synth, {
+    oscillator:{ type:"triangle" },
+    envelope:{ attack:1.4, decay:0.4, sustain:0.6, release:2.4 },
+    volume:-10
+  });
+  padCh = new Tone.Channel(0).connect(chorus);
+  padSynth.connect(padCh);
+
+  melodySynth = new Tone.Synth({
+    oscillator:{ type:"triangle" },
+    envelope:{ attack:0.01, decay:0.5, sustain:0.05, release:0.6 },
+    volume:-6
+  });
+  melodyCh = new Tone.Channel(0).connect(delay);
+  melodySynth.connect(melodyCh);
+
+  const percFilter = new Tone.Filter(7000, "highpass");
+  percSynth = new Tone.NoiseSynth({
+    noise:{ type:"white" },
+    envelope:{ attack:0.001, decay:0.06, sustain:0 },
+    volume:-22
+  });
+  percCh = new Tone.Channel(0).connect(reverb);
+  percSynth.chain(percFilter, percCh);
+
+  bassSynth = new Tone.Synth({
+    oscillator:{ type:"sine" },
+    envelope:{ attack:0.05, decay:0.3, sustain:0.4, release:0.8 },
+    volume:-8
+  });
+  bassCh = new Tone.Channel(0).connect(masterVol);
+  bassSynth.connect(bassCh);
+
+  applyLayerMutes();
+
+  chordLoop = new Tone.Loop((time)=>{
+    const chord = chords[chordIndex % chords.length];
+    padSynth.triggerAttackRelease(chord.notes, "1m", time, 0.5);
+    bassSynth.triggerAttackRelease(chord.root, "4n", time, 0.8);
+    bassSynth.triggerAttackRelease(chord.root, "4n", time + Tone.Time("2n").toSeconds(), 0.5);
+    chordIndex++;
+  }, "1m");
+
+  melodyLoop = new Tone.Loop((time)=>{
+    if (Math.random() < 0.42){
+      const note = pentatonic[Math.floor(Math.random()*pentatonic.length)];
+      melodySynth.triggerAttackRelease(note, "8n", time, 0.5 + Math.random()*0.3);
+      Tone.Draw.schedule(()=>{ spawnBubble(); }, time);
+    }
+  }, "8n");
+
+  percLoop = new Tone.Loop((time)=>{
+    if (Math.random() < 0.55){
+      percSynth.triggerAttackRelease("16n", time, 0.4);
+    }
+  }, "8n");
+
+  Tone.Transport.bpm.value = 108;
+}
+
+function applyLayerMutes(){
+  if (!melodyCh) return;
+  melodyCh.mute = !layers.melody;
+  padCh.mute = !layers.pad;
+  percCh.mute = !layers.perc;
+  bassCh.mute = !layers.bass;
+}
+
+function spawnBubble(){
+  const wrap = document.getElementById('glassWrap');
+  const b = document.createElement('div');
+  b.className = 'bubble pop';
+  b.style.left = (30 + Math.random()*40) + '%';
+  wrap.appendChild(b);
+  setTimeout(()=> b.remove(), 2000);
+}
+
+async function togglePlay(){
+  if (!started){
+    await Tone.start();
+    buildAudio();
+    started = true;
+  }
+  if (!isPlaying){
+    chordLoop.start(0);
+    melodyLoop.start(0);
+    percLoop.start(0);
+    Tone.Transport.start();
+    isPlaying = true;
+  } else {
+    Tone.Transport.stop();
+    chordLoop.stop();
+    melodyLoop.stop();
+    percLoop.stop();
+    chordIndex = 0;
+    isPlaying = false;
+  }
+  updateUI();
+}
+
+function updateUI(){
+  const btn = document.getElementById('playBtn');
+  const wrap = document.getElementById('glassWrap');
+  const label = document.getElementById('stateLabel');
+  btn.classList.toggle('is-playing', isPlaying);
+  btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+  btn.setAttribute('aria-label', isPlaying ? 'BGMを停止する' : 'BGMを再生する');
+  wrap.classList.toggle('is-playing', isPlaying);
+  label.textContent = isPlaying ? '再生中・タップで停止' : 'タップして注ぐ';
+}
+
+document.getElementById('playBtn').addEventListener('click', togglePlay);
+
+document.querySelectorAll('.chip').forEach((chip)=>{
+  chip.addEventListener('click', ()=>{
+    const layer = chip.dataset.layer;
+    layers[layer] = !layers[layer];
+    chip.setAttribute('aria-pressed', layers[layer] ? 'true' : 'false');
+    applyLayerMutes();
+  });
+});
+
+document.getElementById('vol').addEventListener('input', (e)=>{
+  if (masterVol) masterVol.volume.value = parseInt(e.target.value, 10);
+});
+</script>
+</body>
+</html>
